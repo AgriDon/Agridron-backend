@@ -161,6 +161,8 @@ builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.A
     Agridron.Backend.API.InventoryAndResourceManagement.Application.Internal.CommandServices.ChemicalCommandService>();
 builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.Application.QueryServices.IChemicalQueryService,
     Agridron.Backend.API.InventoryAndResourceManagement.Application.Internal.QueryServices.ChemicalQueryService>();
+builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.Interfaces.ACL.IInventoryContextFacade,
+    Agridron.Backend.API.InventoryAndResourceManagement.Application.ACL.InventoryContextFacade>();
 
 ///
 builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.Domain.Repositories.INozzleRepository,
