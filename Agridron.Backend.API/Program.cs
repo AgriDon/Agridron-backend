@@ -150,6 +150,8 @@ builder.Services.AddScoped<Agridron.Backend.API.FlightOperations.Application.Com
     Agridron.Backend.API.FlightOperations.Application.Internal.CommandServices.OperationStatusCommandService>();
 builder.Services.AddScoped<Agridron.Backend.API.FlightOperations.Application.QueryServices.IOperationStatusQueryService,
     Agridron.Backend.API.FlightOperations.Application.Internal.QueryServices.OperationStatusQueryService>();
+builder.Services.AddScoped<Agridron.Backend.API.FlightOperations.Interfaces.ACL.IFlightOperationsContextFacade,
+    Agridron.Backend.API.FlightOperations.Application.ACL.FlightOperationsContextFacade>();
 
 
 // Dependency Injection - Inventory & Resource Management Bounded Context
