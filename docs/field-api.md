@@ -62,7 +62,7 @@ cultivo está asignado a alguna parcela.
 
 | Método | Ruta | Descripción | Éxito |
 |---|---|---|---|
-| `GET` | `/parcels` | Lista parcelas; filtro opcional `farmId` | `200` |
+| `GET` | `/parcels` | Lista parcelas; filtros combinados opcionales (`farmId`, `cropId`, `status`, `minArea`, `maxArea`, `page`, `size`, `includeInactive`) | `200` |
 | `GET` | `/parcels/{id}` | Obtiene una parcela | `200` |
 | `POST` | `/parcels` | Registra una parcela | `201` + `Location` |
 | `PUT` | `/parcels/{id}` | Reemplaza los datos de una parcela | `200` |
@@ -90,6 +90,19 @@ y el `cropId` deben existir (`404` con `FarmNotFound` / `CropNotFound`). `geomet
 `400` con el código de validación correspondiente. El área resultante debe ser mayor que cero y
 como máximo 100 000 ha (`ParcelAreaOutOfRange`). `DELETE` desactiva lógicamente la parcela (`isActive = false`) manteniendo el histórico de misiones operativas, y responde `409 Conflict` con
 `ParcelHasFumigationAreas` si la parcela todavía tiene áreas de fumigación.
+
+`GET /api/v1/parcels` acepta los siguientes parámetros opcionales de consulta:
+
+- `farmId`: identificador de la finca para la cual listar parcelas.
+- `cropId`: identificador del cultivo; solo se devuelven parcelas asignadas a ese cultivo.
+- `status`: `true` para solo activas o `false` para solo inactivas (soft-delete).
+- `minArea`: área mínima en hectáreas (`ha`) aplicada sobre el área tratada.
+- `maxArea`: área máxima en hectáreas (`ha`) aplicada sobre el área tratada.
+- `page` / `size`: paginación sobre los resultados filtrados.
+- `includeInactive`: incluye parcelas inactivas (`soft-delete`) en la respuesta.
+
+Cuando se combinan `minArea` y `maxArea`, se valida que el mínimo no sea mayor que el máximo;
+en ese caso se responde `400 Bad Request` con el código `ParcelAreaRangeInvalid`.
 
 ## Áreas de fumigación — `/api/v1/fumigation-areas`
 
