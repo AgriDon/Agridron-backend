@@ -102,7 +102,7 @@ public class HashingAndTokenServiceTests
         // Assert
         var error = act.Should().Throw<DomainException>().Which.Error;
         error.Code.Should().Be("JwtSecretNotConfigured");
-        error.Message.Should().Be("La clave de firma JWT no está configurada.");
+        error.Message.Should().Be("JWT signing key is not configured.");
     }
 
     private static void SetUserId(User user, long id)
