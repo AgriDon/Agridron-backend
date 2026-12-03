@@ -50,25 +50,38 @@ La API queda disponible en `http://localhost:5000`.
 
 | Recurso | URL |
 |---|---|
-| Swagger UI | `http://localhost:5000/swagger` |
-| OpenAPI JSON | `http://localhost:5000/swagger/v1/swagger.json` |
+| Swagger UI (local) | `http://localhost:5000/swagger` |
+| OpenAPI JSON (local) | `http://localhost:5000/swagger/v1/swagger.json` |
 | API (prefijo versionado) | `http://localhost:5000/api/v1` |
+| Producción (Render) | `https://agridron-backend.onrender.com/swagger` |
+
+## Variables de entorno en producción
+
+Para el despliegue en Render (`Agridron.Backend.API`), se configuran:
+
+- `ConnectionStrings__DefaultConnection`: cadena de conexión a MySQL 8
+- `JWT_SECRET`: clave HMAC-SHA256 mínima de 32 caracteres para firmar tokens JWT
+- `Brevo__Enabled`: `true` / `false` para envío transaccional de verificación de correo
+- `BREVO_API_KEY`: clave API de Brevo
+- `Brevo__SenderEmail`: correo remitente verificado en Brevo
+- `Brevo__FrontendBaseUrl`: URL base del frontend (`https://agridron-frontend.onrender.com`)
 
 ## Estructura
 
 ```text
 Agridron.Backend.API
-├── Program.cs                         # composición de la aplicación
+├── Program.cs                         # composición, JWT Bearer, Swagger, Brevo HTTP client y migraciones
 ├── FieldManagement/                   # fincas, parcelas, cultivos y áreas de fumigación
 │   ├── Domain/                        # agregados, value objects, eventos, repositorios
 │   ├── Application/                   # command/query services
 │   ├── Infrastructure/Persistence/    # configuraciones EF Core y repositorios
 │   └── Interfaces/Rest/               # controladores, resources y assemblers
-├── FlightOperations/                  # misiones, drones, incidentes, telemetría
-├── IdentityAccess/                    # usuarios, roles, JWT
-├── WeatherIntegration/                # clima y alertas
-├── AnalyticsReporting/                # reportes, historias y métricas
-├── InventoryManagement/               # químicos, boquillas y mantenimiento
+├── IAM/                               # usuarios, roles, JWT, hashing BCrypt y verificación vía Brevo
+├── FlightOperations/                  # misiones, drones, incidentes, telemetría y mantenimiento
+├── WeatherIntegration/                # registros climáticos, alertas y políticas de aspersión
+├── AnalyticsReporting/                # reportes de misión, historiales, métricas operativas e indicadores
+├── InventoryAndResourceManagement/    # insumos químicos y boquillas de aspersión
+├── Infrastructure/                    # DbContext, migraciones EF Core y seeding inicial
 └── Shared/                            # shared kernel
     ├── Application/Model              # Result<T> y utilidades de aplicación
     ├── Domain/Model                   # Entity, AggregateRoot, ValueObject, Error
@@ -86,13 +99,13 @@ La regla de dependencia apunta siempre hacia el dominio: `Interfaces → Applica
 
 | Bounded context | Tipo | Estado |
 |---|---|---|
-| Shared kernel | — | ✅ Base lista |
-| Field Management | Supporting | 🚧 En desarrollo |
-| Identity & Access Management | Generic | ⏳ Pendiente |
-| Flight Operations | Core | ⏳ Pendiente |
-| Weather Integration | Supporting | ⏳ Pendiente |
-| Analytics & Reporting | Supporting | ⏳ Pendiente |
-| Inventory & Resource Management | Supporting | ⏳ Pendiente |
+| Shared kernel | — | ✅ Implementado |
+| Field Management | Supporting | ✅ Implementado |
+| Identity & Access Management (`IAM`) | Generic | ✅ Implementado |
+| Flight Operations | Core | ✅ Implementado |
+| Weather Integration | Supporting | ✅ Implementado |
+| Analytics & Reporting | Supporting | ✅ Implementado |
+| Inventory & Resource Management | Supporting | ✅ Implementado |
 
 ## Pruebas
 
@@ -113,12 +126,12 @@ export AGRIDRON_TEST_CONNECTION="server=localhost;port=3306;user=root;password=r
 Antes de escribir código en un bounded context, lee
 [`docs/backend-conventions.md`](docs/backend-conventions.md).
 
-Decisiones de arquitectura registradas en [`docs/adrs`](docs/adrs).
+Decisiones de arquitectura registradas en [`docs/adrs`](docs/adrs) (incluye [`0004-jwt-bcrypt-and-brevo-for-iam.md`](docs/adrs/0004-jwt-bcrypt-and-brevo-for-iam.md)).
 
-El mapeo de persistencia de Field Management está en
-[`docs/field-persistence.md`](docs/field-persistence.md), su contrato HTTP en
-[`docs/field-api.md`](docs/field-api.md) y su catálogo de eventos de integración en
-[`docs/field-events.md`](docs/field-events.md).
+Documentación técnica por bounded context:
+- Field Management: [`docs/field-persistence.md`](docs/field-persistence.md), [`docs/field-api.md`](docs/field-api.md) y [`docs/field-events.md`](docs/field-events.md)
+- Flight Operations: [`docs/flight-operations-api.md`](docs/flight-operations-api.md)
+- Inventory & Resource Management: [`docs/inventory-and-resourcer-management-api.md`](docs/inventory-and-resourcer-management-api.md)
 
 ## Ramas
 
