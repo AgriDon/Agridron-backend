@@ -132,6 +132,7 @@ Documentación técnica por bounded context:
 - Identity & Access Management (IAM): [`docs/iam-api.md`](docs/iam-api.md)
 - Field Management: [`docs/field-persistence.md`](docs/field-persistence.md), [`docs/field-api.md`](docs/field-api.md) y [`docs/field-events.md`](docs/field-events.md)
 - Flight Operations: [`docs/flight-operations-api.md`](docs/flight-operations-api.md)
+- Analytics & Reporting: [`docs/analytics-reporting-api.md`](docs/analytics-reporting-api.md)
 - Inventory & Resource Management: [`docs/inventory-and-resource-management-api.md`](docs/inventory-and-resource-management-api.md)
 
 ## Ramas
