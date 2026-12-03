@@ -99,8 +99,8 @@ public class MissionReportsControllerTests
             CancellationToken.None);
 
         // Assert
-        var statusCodeResult = result.Should().BeOfType<StatusCodeResult>().Subject;
-        statusCodeResult.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+        var objectResult = result.Should().BeOfType<ObjectResult>().Subject;
+        objectResult.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public class MissionReportsControllerTests
         var result = await _controller.GetMissionReportByMissionIdAsync(999, CancellationToken.None);
 
         // Assert
-        var statusCodeResult = result.Should().BeOfType<StatusCodeResult>().Subject;
-        statusCodeResult.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+        var objectResult = result.Should().BeOfType<ObjectResult>().Subject;
+        objectResult.StatusCode.Should().Be(StatusCodes.Status404NotFound);
     }
 }

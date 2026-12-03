@@ -99,7 +99,7 @@ public class MissionHistoriesControllerTests
             CancellationToken.None);
 
         // Assert
-        var statusCodeResult = result.Should().BeOfType<StatusCodeResult>().Subject;
-        statusCodeResult.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+        var objectResult = result.Should().BeOfType<ObjectResult>().Subject;
+        objectResult.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
     }
 }

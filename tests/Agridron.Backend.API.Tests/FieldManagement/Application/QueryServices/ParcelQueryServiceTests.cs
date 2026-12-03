@@ -73,9 +73,9 @@ public class ParcelQueryServiceTests
     [Fact]
     public async Task Handle_WithAreaRange_ShouldFilterByTreatedAreaAsync()
     {
-        // Arrange - one large (~92 ha) and one small (~11 ha) parcel
-        var large = new Parcel(new FarmId(1), new CropId(1), "Lote Grande", TestGeometry.Square(-78.50, -0.20, -78.49, -0.19));
-        var small = new Parcel(new FarmId(1), new CropId(1), "Lote Pequeño", TestGeometry.Square(-78.51, -0.20, -78.50, -0.19));
+        // Arrange - one large (~79 ha) and one small (~11 ha) parcel
+        var large = new Parcel(new FarmId(1), new CropId(1), "Lote Grande", TestGeometry.Square(-78.50, -0.20, -78.492, -0.192));
+        var small = new Parcel(new FarmId(1), new CropId(1), "Lote Pequeño", TestGeometry.Square(-78.50, -0.20, -78.497, -0.197));
         await _parcelRepository.AddAsync(large);
         await _parcelRepository.AddAsync(small);
 
