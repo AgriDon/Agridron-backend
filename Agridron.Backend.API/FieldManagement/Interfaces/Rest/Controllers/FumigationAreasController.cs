@@ -7,6 +7,7 @@ using Agridron.Backend.API.FieldManagement.Interfaces.Rest.Resources;
 using Agridron.Backend.API.FieldManagement.Interfaces.Rest.Transform;
 using Agridron.Backend.API.Shared.Application.Model;
 using Agridron.Backend.API.Shared.Interfaces.Rest.ProblemDetails;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -15,6 +16,7 @@ namespace Agridron.Backend.API.FieldManagement.Interfaces.Rest.Controllers;
 /// <summary>
 ///     HTTP endpoints for fumigation areas.
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces("application/json")]
