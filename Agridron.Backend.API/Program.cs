@@ -12,6 +12,12 @@ using Agridron.Backend.API.Shared.Infrastructure.Pipeline.Middleware.Extensions;
 using Agridron.Backend.API.Shared.Interfaces.Rest.ProblemDetails;
 using Agridron.Backend.API.Shared.Resources;
 using Agridron.Backend.API.Shared.Resources.Errors;
+using Agridron.Backend.API.WeatherIntegration.Application.CommandServices;
+using Agridron.Backend.API.WeatherIntegration.Application.Internal.CommandServices;
+using Agridron.Backend.API.WeatherIntegration.Application.Internal.QueryServices;
+using Agridron.Backend.API.WeatherIntegration.Application.QueryServices;
+using Agridron.Backend.API.WeatherIntegration.Domain.Repositories;
+using Agridron.Backend.API.WeatherIntegration.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
 using Cortex.Mediator.Commands;
 using Cortex.Mediator.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
@@ -168,6 +174,10 @@ builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.A
 builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.Application.QueryServices.INozzleQueryService,
     Agridron.Backend.API.InventoryAndResourceManagement.Application.Internal.QueryServices.NozzleQueryService>();
 
+
+builder.Services.AddScoped<IWeatherRecordRepository, WeatherRecordRepository>();
+builder.Services.AddScoped<IWeatherRecordCommandService, WeatherRecordCommandService>();
+builder.Services.AddScoped<IWeatherRecordQueryService, WeatherRecordQueryService>();
 
 
 

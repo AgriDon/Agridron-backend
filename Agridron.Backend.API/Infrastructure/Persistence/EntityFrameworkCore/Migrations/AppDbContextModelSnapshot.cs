@@ -685,6 +685,91 @@ namespace Agridron.Backend.API.Infrastructure.Persistence.EntityFrameworkCore.Mi
                     b.ToTable("nozzles", (string)null);
                 });
 
+            modelBuilder.Entity("Agridron.Backend.API.WeatherIntegration.Domain.Model.Aggregates.WeatherRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AlertLevel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("alert_level");
+
+                    b.Property<int>("Humidity")
+                        .HasColumnType("int")
+                        .HasColumnName("humidity");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("MissionCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("mission_code");
+
+                    b.Property<long>("MissionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("mission_id");
+
+                    b.Property<DateTimeOffset>("ObservedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("observed_at");
+
+                    b.Property<long>("ParcelId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("parcel_id");
+
+                    b.Property<string>("ParcelName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("parcel_name");
+
+                    b.Property<double>("Precipitation")
+                        .HasColumnType("double")
+                        .HasColumnName("precipitation");
+
+                    b.Property<int>("PrecipitationProbability")
+                        .HasColumnType("int")
+                        .HasColumnName("precipitation_probability");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<double>("Temperature")
+                        .HasColumnType("double")
+                        .HasColumnName("temperature");
+
+                    b.Property<double>("WindSpeed")
+                        .HasColumnType("double")
+                        .HasColumnName("wind_speed");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_weather_records");
+
+                    b.HasIndex("MissionId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_weather_records_mission_id");
+
+                    b.HasIndex("ParcelId")
+                        .HasDatabaseName("ix_weather_records_parcel_id");
+
+                    b.HasIndex("RecordedAt")
+                        .HasDatabaseName("ix_weather_records_recorded_at");
+
+                    b.ToTable("weather_records", (string)null);
+                });
+
             modelBuilder.Entity("Agridron.Backend.API.FlightOperations.Domain.Model.Aggregates.Mission", b =>
                 {
                     b.OwnsOne("Agridron.Backend.API.FlightOperations.Domain.Model.ValueObjects.GeoCoordinate", "LastPausePoint", b1 =>
