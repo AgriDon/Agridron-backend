@@ -35,11 +35,11 @@ internal sealed class ParcelQueryService(IParcelRepository parcelRepository) : I
             return Result<PagedResult<Parcel>>.Failure(FieldManagementErrors.ParcelAreaRangeInvalid);
         }
 
-        var onlyActive = !query.IncludeInactive;
+        var onlyActive = query.Status == true || (!query.IncludeInactive && !query.Status.HasValue);
         IReadOnlyList<Parcel> parcels = query.FarmId.HasValue
             ? await parcelRepository.ListByFarmIdAsync(new FarmId(query.FarmId.Value), onlyActive, cancellationToken)
             : (await parcelRepository.ListAsync(cancellationToken))
-                .Where(p => query.IncludeInactive || p.IsActive)
+                .Where(p => !onlyActive || p.IsActive)
                 .OrderBy(parcel => parcel.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
