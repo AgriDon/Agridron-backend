@@ -30,13 +30,42 @@ internal sealed class ParcelQueryService(IParcelRepository parcelRepository) : I
     {
         ArgumentNullException.ThrowIfNull(query);
 
+        if (query.MinArea.HasValue && query.MaxArea.HasValue && query.MinArea.Value > query.MaxArea.Value)
+        {
+            return Result<PagedResult<Parcel>>.Failure(FieldManagementErrors.ParcelAreaRangeInvalid);
+        }
+
         var onlyActive = !query.IncludeInactive;
         IReadOnlyList<Parcel> parcels = query.FarmId.HasValue
             ? await parcelRepository.ListByFarmIdAsync(new FarmId(query.FarmId.Value), onlyActive, cancellationToken)
             : (await parcelRepository.ListAsync(cancellationToken))
-            .Where(p => query.IncludeInactive || p.IsActive)
-            .OrderBy(parcel => parcel.Name, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+                .Where(p => query.IncludeInactive || p.IsActive)
+                .OrderBy(parcel => parcel.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+        if (query.CropId.HasValue)
+        {
+            if (query.CropId.Value <= 0)
+            {
+                return Result<PagedResult<Parcel>>.Failure(FieldManagementErrors.ParcelCropInvalid);
+            }
+
+            var cropId = CropId.From(query.CropId.Value);
+            parcels = parcels.Where(p => p.CropId == cropId).ToList();
+        }
+
+        if (query.Status.HasValue)
+        {
+            parcels = parcels.Where(p => p.IsActive == query.Status.Value).ToList();
+        }
+
+        if (query.MinArea.HasValue || query.MaxArea.HasValue)
+        {
+            parcels = parcels
+                .Where(p => (!query.MinArea.HasValue || p.AreaHectares >= query.MinArea.Value)
+                         && (!query.MaxArea.HasValue || p.AreaHectares <= query.MaxArea.Value))
+                .ToList();
+        }
 
         return Result<PagedResult<Parcel>>.Success(Paging.Apply(parcels, query.Pagination));
     }

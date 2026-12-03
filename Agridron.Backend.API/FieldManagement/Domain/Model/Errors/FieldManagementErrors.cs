@@ -119,6 +119,9 @@ public static class FieldManagementErrors
             $"Parcel with id {id} still has fumigation areas and cannot be deleted.");
     }
 
+    public static Error ParcelAreaRangeInvalid =
+        Error.Validation("ParcelAreaRangeInvalid", "The minimum parcel area cannot be greater than the maximum parcel area.");
+
     // ---------------------------------------------------------------------
     // Fumigation area
     // ---------------------------------------------------------------------

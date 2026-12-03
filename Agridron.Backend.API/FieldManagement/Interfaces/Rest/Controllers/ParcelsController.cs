@@ -24,23 +24,27 @@ public class ParcelsController(
     IParcelQueryService parcelQueryService,
     ProblemDetailsFactory problemDetailsFactory) : ControllerBase
 {
-    /// <summary>Lists parcels, optionally filtered by farm.</summary>
+    /// <summary>Lists parcels, optionally filtered by farm, crop, status, area.</summary>
     [HttpGet]
     [SwaggerOperation(
         Summary = "Get all parcels",
-        Description = "Retrieves agricultural parcels (active by default, or including inactive when includeInactive=true), optionally filtered by farm ID with pagination support.",
+        Description = "Retrieves agricultural parcels (active by default, or including inactive when includeInactive=true), optionally filtered by farm, crop, status and treated area with pagination support.",
         OperationId = "GetParcels")]
     [SwaggerResponse(StatusCodes.Status200OK, "List of parcels retrieved successfully", typeof(IEnumerable<ParcelResource>))]
     [SwaggerResponse(StatusCodes.Status400BadRequest, "Invalid query parameters")]
     public async Task<IActionResult> GetParcelsAsync(
         [FromQuery] long? farmId,
+        [FromQuery] long? cropId,
+        [FromQuery] bool? status,
+        [FromQuery] decimal? minArea,
+        [FromQuery] decimal? maxArea,
         [FromQuery] int? page,
         [FromQuery] int? size,
         [FromQuery] bool includeInactive = false,
         CancellationToken cancellationToken = default)
     {
         var pagination = PaginationParameters.Create(page, size);
-        var query = new GetParcelsByFarmIdQuery(farmId, pagination, includeInactive);
+        var query = new GetParcelsByFarmIdQuery(farmId, pagination, includeInactive, cropId, status, minArea, maxArea);
         var result = await parcelQueryService.Handle(query, cancellationToken);
 
         if (result.IsFailure)

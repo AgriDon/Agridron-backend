@@ -156,6 +156,8 @@ builder.Services.AddScoped<Agridron.Backend.API.FlightOperations.Application.Com
     Agridron.Backend.API.FlightOperations.Application.Internal.CommandServices.OperationStatusCommandService>();
 builder.Services.AddScoped<Agridron.Backend.API.FlightOperations.Application.QueryServices.IOperationStatusQueryService,
     Agridron.Backend.API.FlightOperations.Application.Internal.QueryServices.OperationStatusQueryService>();
+builder.Services.AddScoped<Agridron.Backend.API.FlightOperations.Interfaces.ACL.IFlightOperationsContextFacade,
+    Agridron.Backend.API.FlightOperations.Application.ACL.FlightOperationsContextFacade>();
 
 
 // Dependency Injection - Inventory & Resource Management Bounded Context
@@ -165,6 +167,8 @@ builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.A
     Agridron.Backend.API.InventoryAndResourceManagement.Application.Internal.CommandServices.ChemicalCommandService>();
 builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.Application.QueryServices.IChemicalQueryService,
     Agridron.Backend.API.InventoryAndResourceManagement.Application.Internal.QueryServices.ChemicalQueryService>();
+builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.Interfaces.ACL.IInventoryContextFacade,
+    Agridron.Backend.API.InventoryAndResourceManagement.Application.ACL.InventoryContextFacade>();
 
 ///
 builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.Domain.Repositories.INozzleRepository,
@@ -173,6 +177,18 @@ builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.A
     Agridron.Backend.API.InventoryAndResourceManagement.Application.Internal.CommandServices.NozzleCommandService>();
 builder.Services.AddScoped<Agridron.Backend.API.InventoryAndResourceManagement.Application.QueryServices.INozzleQueryService,
     Agridron.Backend.API.InventoryAndResourceManagement.Application.Internal.QueryServices.NozzleQueryService>();
+
+// Dependency Injection - Analytics & Reporting Bounded Context
+builder.Services.AddScoped<Agridron.Backend.API.AnalyticsReporting.Application.Internal.OutboundServices.ACL.IExternalFlightService,
+    Agridron.Backend.API.AnalyticsReporting.Infrastructure.ACL.ExternalFlightService>();
+builder.Services.AddScoped<Agridron.Backend.API.AnalyticsReporting.Application.Internal.OutboundServices.ACL.IExternalFieldService,
+    Agridron.Backend.API.AnalyticsReporting.Infrastructure.ACL.ExternalFieldService>();
+builder.Services.AddScoped<Agridron.Backend.API.AnalyticsReporting.Application.Internal.OutboundServices.ACL.IExternalInventoryService,
+    Agridron.Backend.API.AnalyticsReporting.Infrastructure.ACL.ExternalInventoryService>();
+builder.Services.AddScoped<Agridron.Backend.API.AnalyticsReporting.Application.QueryServices.IMissionReportQueryService,
+    Agridron.Backend.API.AnalyticsReporting.Application.Internal.QueryServices.MissionReportQueryService>();
+builder.Services.AddScoped<Agridron.Backend.API.AnalyticsReporting.Application.QueryServices.IMetricsQueryService,
+    Agridron.Backend.API.AnalyticsReporting.Application.Internal.QueryServices.MetricsQueryService>();
 
 
 builder.Services.AddScoped<IWeatherRecordRepository, WeatherRecordRepository>();
