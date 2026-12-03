@@ -70,11 +70,6 @@ Always added a positive amount of liters to the current stock*/
         {
             AddDomainEvent(new ChemicalRestockedEvent(Id.Value, liters, StockLiters, DateTimeOffset.UtcNow));
         }
-
-        if (Id.Value > 0)
-        {
-            AddDomainEvent(new ChemicalRestockedEvent(Id.Value, liters, StockLiters, DateTimeOffset.UtcNow));
-        }
     }
 
     public bool IsLowStock() => StockLiters <= MinimumStockLiters;
