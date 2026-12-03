@@ -5,11 +5,13 @@ using Agridron.Backend.API.AnalyticsReporting.Interfaces.Rest.Resources;
 using Agridron.Backend.API.AnalyticsReporting.Interfaces.Rest.Transform;
 using Agridron.Backend.API.Shared.Application.Model;
 using Agridron.Backend.API.Shared.Interfaces.Rest.ProblemDetails;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace Agridron.Backend.API.AnalyticsReporting.Interfaces.Rest.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces("application/json")]
