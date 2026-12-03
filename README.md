@@ -131,7 +131,7 @@ Decisiones de arquitectura registradas en [`docs/adrs`](docs/adrs) (incluye [`00
 Documentación técnica por bounded context:
 - Field Management: [`docs/field-persistence.md`](docs/field-persistence.md), [`docs/field-api.md`](docs/field-api.md) y [`docs/field-events.md`](docs/field-events.md)
 - Flight Operations: [`docs/flight-operations-api.md`](docs/flight-operations-api.md)
-- Inventory & Resource Management: [`docs/inventory-and-resourcer-management-api.md`](docs/inventory-and-resourcer-management-api.md)
+- Inventory & Resource Management: [`docs/inventory-and-resource-management-api.md`](docs/inventory-and-resource-management-api.md)
 
 ## Ramas
 

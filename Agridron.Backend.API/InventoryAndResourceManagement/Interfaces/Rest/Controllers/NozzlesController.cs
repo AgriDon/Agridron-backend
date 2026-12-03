@@ -7,11 +7,13 @@ using Agridron.Backend.API.InventoryAndResourceManagement.Domain.Model.ValueObje
 using Agridron.Backend.API.InventoryAndResourceManagement.Interfaces.Rest.Resources;
 using Agridron.Backend.API.InventoryAndResourceManagement.Interfaces.Rest.Transform;
 using Agridron.Backend.API.Shared.Interfaces.Rest.ProblemDetails;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace Agridron.Backend.API.InventoryAndResourceManagement.Interfaces.Rest.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces("application/json")]
