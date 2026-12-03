@@ -55,7 +55,7 @@ public class UserTests
         // Assert
         var error = act.Should().Throw<DomainException>().Which.Error;
         error.Code.Should().Be("UserRoleInvalid");
-        error.Message.Should().Be("El rol 'UnknownRole' no es válido.");
+        error.Message.Should().Be("Role 'UnknownRole' is not valid.");
     }
 
     [Theory]
@@ -71,7 +71,7 @@ public class UserTests
 
         // Assert
         var error = act.Should().Throw<DomainException>().Which.Error;
-        error.Message.Should().Contain("correo electrónico");
+        error.Message.Should().ContainEquivalentOf("email");
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public class UserTests
         // Assert
         var error = act.Should().Throw<DomainException>().Which.Error;
         error.Code.Should().Be("UserFullNameRequired");
-        error.Message.Should().Be("El nombre completo es obligatorio.");
+        error.Message.Should().Be("Full name is required.");
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public class UserTests
         // Assert
         var error = act.Should().Throw<DomainException>().Which.Error;
         error.Code.Should().Be("UserPasswordTooWeak");
-        error.Message.Should().Be("La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.");
+        error.Message.Should().Be("Password must be at least 8 characters and include uppercase, lowercase, a digit, and a special character.");
     }
 
     [Fact]

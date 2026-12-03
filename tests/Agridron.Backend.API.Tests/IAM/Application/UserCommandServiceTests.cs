@@ -71,7 +71,7 @@ public class UserCommandServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error!.Type.Should().Be(ErrorType.Conflict);
         result.Error.Code.Should().Be("EmailAlreadyExists");
-        result.Error.Message.Should().Be("Ya existe una cuenta registrada con el correo electrónico 'duplicate@agridron.pe'.");
+        result.Error.Message.Should().Be("An account with email 'duplicate@agridron.pe' already exists.");
     }
 
     [Fact]
@@ -124,12 +124,12 @@ public class UserCommandServiceTests
         secondAttempt.IsFailure.Should().BeTrue();
         secondAttempt.Error!.Type.Should().Be(ErrorType.Validation);
         secondAttempt.Error.Code.Should().Be("InvalidVerificationToken");
-        secondAttempt.Error.Message.Should().Be("El enlace de verificación no es válido o ya expiró.");
+        secondAttempt.Error.Message.Should().Be("The verification link is invalid or has expired.");
 
         unknownTokenAttempt.IsFailure.Should().BeTrue();
         unknownTokenAttempt.Error!.Type.Should().Be(ErrorType.Validation);
         unknownTokenAttempt.Error.Code.Should().Be("InvalidVerificationToken");
-        unknownTokenAttempt.Error.Message.Should().Be("El enlace de verificación no es válido o ya expiró.");
+        unknownTokenAttempt.Error.Message.Should().Be("The verification link is invalid or has expired.");
     }
 
     [Theory]
@@ -151,7 +151,7 @@ public class UserCommandServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error!.Type.Should().Be(ErrorType.Validation);
         result.Error.Code.Should().Be("UserPasswordTooWeak");
-        result.Error.Message.Should().Be("La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.");
+        result.Error.Message.Should().Be("Password must be at least 8 characters and include uppercase, lowercase, a digit, and a special character.");
     }
 
     [Fact]
@@ -170,7 +170,7 @@ public class UserCommandServiceTests
         unverifiedResult.IsFailure.Should().BeTrue();
         unverifiedResult.Error!.Type.Should().Be(ErrorType.Forbidden);
         unverifiedResult.Error.Code.Should().Be("EmailNotVerified");
-        unverifiedResult.Error.Message.Should().Be("Debes verificar tu correo electrónico antes de iniciar sesión. Revisa tu bandeja de entrada.");
+        unverifiedResult.Error.Message.Should().Be("You must verify your email address before signing in. Please check your inbox.");
 
         verifiedResult.IsSuccess.Should().BeTrue();
         verifiedResult.Value.Token.Should().Be($"token-for-{signUpResult.Value.Id.Value}");
@@ -208,7 +208,7 @@ public class UserCommandServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error!.Type.Should().Be(ErrorType.Unauthorized);
         result.Error.Code.Should().Be("InvalidCredentials");
-        result.Error.Message.Should().Be("Correo electrónico o contraseña incorrectos.");
+        result.Error.Message.Should().Be("Invalid email or password.");
     }
 
     [Fact]
@@ -225,7 +225,7 @@ public class UserCommandServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error!.Type.Should().Be(ErrorType.Forbidden);
         result.Error.Code.Should().Be("UserInactive");
-        result.Error.Message.Should().Be("La cuenta de usuario se encuentra inactiva.");
+        result.Error.Message.Should().Be("The user account is inactive.");
     }
 
     [Fact]

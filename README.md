@@ -129,6 +129,7 @@ Antes de escribir código en un bounded context, lee
 Decisiones de arquitectura registradas en [`docs/adrs`](docs/adrs) (incluye [`0004-jwt-bcrypt-and-brevo-for-iam.md`](docs/adrs/0004-jwt-bcrypt-and-brevo-for-iam.md)).
 
 Documentación técnica por bounded context:
+- Identity & Access Management (IAM): [`docs/iam-api.md`](docs/iam-api.md)
 - Field Management: [`docs/field-persistence.md`](docs/field-persistence.md), [`docs/field-api.md`](docs/field-api.md) y [`docs/field-events.md`](docs/field-events.md)
 - Flight Operations: [`docs/flight-operations-api.md`](docs/flight-operations-api.md)
 - Inventory & Resource Management: [`docs/inventory-and-resource-management-api.md`](docs/inventory-and-resource-management-api.md)

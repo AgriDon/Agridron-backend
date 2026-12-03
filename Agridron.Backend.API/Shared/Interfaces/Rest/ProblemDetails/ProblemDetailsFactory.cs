@@ -85,6 +85,15 @@ public class ProblemDetailsFactory
         ArgumentNullException.ThrowIfNull(error);
 
         var problemDetails = error.ToProblemDetails(controller.HttpContext);
+        if (_errorLocalizer is not null && !string.IsNullOrWhiteSpace(error.Code))
+        {
+            var localized = _errorLocalizer[error.Code];
+            if (!localized.ResourceNotFound)
+            {
+                problemDetails.Detail = localized.Value;
+            }
+        }
+
         return controller.StatusCode(problemDetails.Status!.Value, problemDetails);
     }
 }
