@@ -12,4 +12,67 @@
   <data name="Forbidden" xml:space="preserve">
     <value>You do not have permission to perform this action.</value>
   </data>
+  <data name="UserFullNameRequired" xml:space="preserve">
+    <value>Full name is required.</value>
+  </data>
+  <data name="UserFullNameTooLong" xml:space="preserve">
+    <value>Full name cannot exceed 150 characters.</value>
+  </data>
+  <data name="UserEmailRequired" xml:space="preserve">
+    <value>Email address is required.</value>
+  </data>
+  <data name="UserEmailTooLong" xml:space="preserve">
+    <value>Email address cannot exceed 255 characters.</value>
+  </data>
+  <data name="UserEmailInvalid" xml:space="preserve">
+    <value>Email address format is invalid.</value>
+  </data>
+  <data name="UserPasswordRequired" xml:space="preserve">
+    <value>Password is required.</value>
+  </data>
+  <data name="UserPasswordTooShort" xml:space="preserve">
+    <value>Password must be at least 8 characters long.</value>
+  </data>
+  <data name="UserPasswordTooLong" xml:space="preserve">
+    <value>Password cannot exceed 128 characters.</value>
+  </data>
+  <data name="UserPasswordTooWeak" xml:space="preserve">
+    <value>Password must be at least 8 characters and include uppercase, lowercase, a digit, and a special character.</value>
+  </data>
+  <data name="UserPasswordHashRequired" xml:space="preserve">
+    <value>Password hash is required.</value>
+  </data>
+  <data name="UserPhoneNumberTooLong" xml:space="preserve">
+    <value>Phone number cannot exceed 30 characters.</value>
+  </data>
+  <data name="UserIdInvalid" xml:space="preserve">
+    <value>User identifier must be greater than zero.</value>
+  </data>
+  <data name="InvalidVerificationToken" xml:space="preserve">
+    <value>The verification link is invalid or has expired.</value>
+  </data>
+  <data name="InvalidCredentials" xml:space="preserve">
+    <value>Invalid email or password.</value>
+  </data>
+  <data name="UserInactive" xml:space="preserve">
+    <value>The user account is inactive.</value>
+  </data>
+  <data name="EmailNotVerified" xml:space="preserve">
+    <value>You must verify your email address before signing in. Please check your inbox.</value>
+  </data>
+  <data name="JwtSecretNotConfigured" xml:space="preserve">
+    <value>JWT signing key is not configured.</value>
+  </data>
+  <data name="UserRoleInvalid" xml:space="preserve">
+    <value>The specified user role is invalid.</value>
+  </data>
+  <data name="EmailAlreadyExists" xml:space="preserve">
+    <value>An account with this email address already exists.</value>
+  </data>
+  <data name="UserNotFound" xml:space="preserve">
+    <value>The requested user was not found.</value>
+  </data>
+  <data name="ForbiddenProfileAccess" xml:space="preserve">
+    <value>You do not have permission to modify this user.</value>
+  </data>
 </root>

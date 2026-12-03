@@ -2,9 +2,12 @@ using Agridron.Backend.API.FieldManagement.Domain.Model.Aggregates;
 using Agridron.Backend.API.FieldManagement.Domain.Model.ValueObjects;
 using Agridron.Backend.API.FlightOperations.Domain.Model.Aggregates;
 using Agridron.Backend.API.FlightOperations.Domain.Model.ValueObjects;
+using Agridron.Backend.API.IAM.Domain.Model.Aggregates;
+using Agridron.Backend.API.IAM.Domain.Model.ValueObjects;
 using Agridron.Backend.API.InventoryAndResourceManagement.Domain.Model.Aggregates;
 using Agridron.Backend.API.InventoryAndResourceManagement.Domain.Model.ValueObjects.ValueObjects;
 using Agridron.Backend.API.Shared.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
+using BCryptNet = BCrypt.Net.BCrypt;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -19,6 +22,20 @@ public static class DatabaseSeeder
     {
         try
         {
+            // -1. Seed a verified IAM demo user on fresh databases so sign-in works even when Brevo:Enabled is false
+            if (!await context.Set<User>().AnyAsync())
+            {
+                var demoUser = User.Register(
+                    "AgriDron Demo Farmer",
+                    EmailAddress.Create("demo@agridron.pe"),
+                    BCryptNet.HashPassword("AgriDron2026!"),
+                    UserRole.Farmer,
+                    "+51 999 000 111");
+                demoUser.VerifyEmail();
+                await context.Set<User>().AddAsync(demoUser);
+                logger.LogInformation("Seeding verified demo IAM user (demo@agridron.pe)...");
+            }
+
             // 0. Seed Inventory & Resource Management (independent of the farms check below:
             //    it only fills the inventory tables when they are empty)
             if (!await context.Set<Chemical>().AnyAsync())

@@ -12,4 +12,67 @@
   <data name="Forbidden" xml:space="preserve">
     <value>No tienes permisos para realizar esta acción.</value>
   </data>
+  <data name="UserFullNameRequired" xml:space="preserve">
+    <value>El nombre completo es obligatorio.</value>
+  </data>
+  <data name="UserFullNameTooLong" xml:space="preserve">
+    <value>El nombre completo no puede exceder los 150 caracteres.</value>
+  </data>
+  <data name="UserEmailRequired" xml:space="preserve">
+    <value>El correo electrónico es obligatorio.</value>
+  </data>
+  <data name="UserEmailTooLong" xml:space="preserve">
+    <value>El correo electrónico no puede exceder los 255 caracteres.</value>
+  </data>
+  <data name="UserEmailInvalid" xml:space="preserve">
+    <value>El formato del correo electrónico no es válido.</value>
+  </data>
+  <data name="UserPasswordRequired" xml:space="preserve">
+    <value>La contraseña es obligatoria.</value>
+  </data>
+  <data name="UserPasswordTooShort" xml:space="preserve">
+    <value>La contraseña debe tener al menos 8 caracteres.</value>
+  </data>
+  <data name="UserPasswordTooLong" xml:space="preserve">
+    <value>La contraseña no puede exceder los 128 caracteres.</value>
+  </data>
+  <data name="UserPasswordTooWeak" xml:space="preserve">
+    <value>La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.</value>
+  </data>
+  <data name="UserPasswordHashRequired" xml:space="preserve">
+    <value>El hash de la contraseña es obligatorio.</value>
+  </data>
+  <data name="UserPhoneNumberTooLong" xml:space="preserve">
+    <value>El número de teléfono no puede exceder los 30 caracteres.</value>
+  </data>
+  <data name="UserIdInvalid" xml:space="preserve">
+    <value>El identificador de usuario debe ser mayor que cero.</value>
+  </data>
+  <data name="InvalidVerificationToken" xml:space="preserve">
+    <value>El enlace de verificación no es válido o ya expiró.</value>
+  </data>
+  <data name="InvalidCredentials" xml:space="preserve">
+    <value>Correo electrónico o contraseña incorrectos.</value>
+  </data>
+  <data name="UserInactive" xml:space="preserve">
+    <value>La cuenta de usuario se encuentra inactiva.</value>
+  </data>
+  <data name="EmailNotVerified" xml:space="preserve">
+    <value>Debes verificar tu correo electrónico antes de iniciar sesión. Revisa tu bandeja de entrada.</value>
+  </data>
+  <data name="JwtSecretNotConfigured" xml:space="preserve">
+    <value>La clave de firma JWT no está configurada.</value>
+  </data>
+  <data name="UserRoleInvalid" xml:space="preserve">
+    <value>El rol de usuario especificado no es válido.</value>
+  </data>
+  <data name="EmailAlreadyExists" xml:space="preserve">
+    <value>Ya existe una cuenta registrada con este correo electrónico.</value>
+  </data>
+  <data name="UserNotFound" xml:space="preserve">
+    <value>No se encontró el usuario solicitado.</value>
+  </data>
+  <data name="ForbiddenProfileAccess" xml:space="preserve">
+    <value>No tienes permisos para modificar este usuario.</value>
+  </data>
 </root>
