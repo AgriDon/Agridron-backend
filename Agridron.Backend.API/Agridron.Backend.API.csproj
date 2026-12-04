@@ -6,6 +6,8 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <InvariantGlobalization>false</InvariantGlobalization>
         <LangVersion>14</LangVersion>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);1591;1573;1574;0419;1587</NoWarn>
       <UserSecretsId>9872bc54-94ba-48e4-8ea0-b937b9c80dc0</UserSecretsId>
   </PropertyGroup>
 
