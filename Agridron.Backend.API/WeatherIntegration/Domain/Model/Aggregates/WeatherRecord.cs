@@ -10,12 +10,6 @@ namespace Agridron.Backend.API.WeatherIntegration.Domain.Model.Aggregates;
 /// <summary>
 ///     The weather of a parcel at the moment its fumigation mission was started.
 /// </summary>
-/// <remarks>
-///     The frontend reads the weather from the external provider and sends it here, so the
-///     record is the evidence of the conditions under which the mission flew. A record never
-///     changes after it is created. The mission code and the parcel name are kept as they were
-///     at that moment, so the history does not depend on other bounded contexts.
-/// </remarks>
 public sealed class WeatherRecord : AggregateRoot<WeatherRecordId>
 {
     /// <summary>Maximum length of the mission code.</summary>
@@ -59,7 +53,7 @@ public sealed class WeatherRecord : AggregateRoot<WeatherRecordId>
         double windSpeed,
         double precipitation,
         int precipitationProbability,
-        DateTimeOffset observedAt) : base(WeatherRecordId.Empty)
+        DateTimeOffset observedAt) : base(new WeatherRecordId())
     {
         MissionId = RequirePositiveId(missionId, WeatherIntegrationErrors.MissionIdInvalid);
         MissionCode = RequireText(

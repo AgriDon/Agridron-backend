@@ -4,7 +4,7 @@ namespace Agridron.Backend.API.WeatherIntegration.Interfaces.Rest.Resources;
 ///     A weather record as returned by the API.
 /// </summary>
 /// <remarks>
-///     <c>AlertLevel</c> is FAVORABLE, MEDIUM or HIGH.
+///     AlertLevel is FAVORABLE, MEDIUM or HIGH.
 /// </remarks>
 public sealed record WeatherRecordResource(
     long Id,
