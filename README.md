@@ -134,6 +134,7 @@ Documentación técnica por bounded context:
 - Flight Operations: [`docs/flight-operations-api.md`](docs/flight-operations-api.md)
 - Analytics & Reporting: [`docs/analytics-reporting-api.md`](docs/analytics-reporting-api.md)
 - Inventory & Resource Management: [`docs/inventory-and-resource-management-api.md`](docs/inventory-and-resource-management-api.md)
+- Weather Integration: [`docs/weather-integration-api.md`](docs/weather-integration-api.md)
 
 ## Ramas
 

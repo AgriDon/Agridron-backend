@@ -7,6 +7,7 @@ using Agridron.Backend.API.WeatherIntegration.Domain.Model.Queries;
 using Agridron.Backend.API.WeatherIntegration.Domain.Model.ValueObjects;
 using Agridron.Backend.API.WeatherIntegration.Interfaces.Rest.Resources;
 using Agridron.Backend.API.WeatherIntegration.Interfaces.Rest.Transform;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -15,6 +16,7 @@ namespace Agridron.Backend.API.WeatherIntegration.Interfaces.Rest.Controllers;
 /// <summary>
 ///     HTTP endpoints for the weather records saved when missions are started.
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces("application/json")]
