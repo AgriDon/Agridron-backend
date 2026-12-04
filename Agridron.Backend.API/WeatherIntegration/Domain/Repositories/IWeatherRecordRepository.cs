@@ -14,7 +14,7 @@ public interface IWeatherRecordRepository : IBaseRepository<WeatherRecord>
     /// </summary>
     /// <param name="missionId">The mission identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns><c>true</c> when the mission already has a record.</returns>
+    /// <returns>true when the mission already has a record.</returns>
     Task<bool> ExistsByMissionIdAsync(long missionId, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -38,7 +38,7 @@ public interface IWeatherRecordRepository : IBaseRepository<WeatherRecord>
     /// <param name="to">Only records saved at or before this instant.</param>
     /// <param name="alertLevel">Only records with this overall level.</param>
     /// <param name="skip">How many matching records to skip.</param>
-    /// <param name="take">How many records to return. <c>null</c> returns all of them.</param>
+    /// <param name="take">How many records to return. null returns all of them.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The matching records ordered by save instant, descending.</returns>
     Task<IReadOnlyList<WeatherRecord>> ListAsync(

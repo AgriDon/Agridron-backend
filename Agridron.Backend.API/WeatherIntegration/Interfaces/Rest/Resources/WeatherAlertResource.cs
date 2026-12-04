@@ -4,5 +4,5 @@ namespace Agridron.Backend.API.WeatherIntegration.Interfaces.Rest.Resources;
 ///     A weather alert as returned by the API.
 /// </summary>
 /// <param name="Severity">The severity in upper case: LOW, MEDIUM or HIGH.</param>
-/// <param name="Message">Translation key of the alert message, for example <c>weather.alert.wind</c>.</param>
+/// <param name="Message">Translation key of the alert message, for example weather.alert.wind.</param>
 public sealed record WeatherAlertResource(string Severity, string Message);

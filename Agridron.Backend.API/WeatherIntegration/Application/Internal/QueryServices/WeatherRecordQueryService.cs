@@ -33,7 +33,7 @@ internal sealed class WeatherRecordQueryService(IWeatherRecordRepository weather
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);
-
+        // rejects the request when both dates are sent and the start date is later than end date
         if (query.From.HasValue && query.To.HasValue && query.From.Value > query.To.Value)
         {
             return Result<PagedResult<WeatherRecord>>.Failure(WeatherIntegrationErrors.DateRangeInvalid);

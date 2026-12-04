@@ -111,7 +111,7 @@ public static class SprayingWeatherPolicy
             {
                 return AlertLevel.High;
             }
-
+            //if it sees a medium alert, checks it on hasMediumAlert and keeps going
             if (alert.Severity == AlertSeverity.Medium)
             {
                 hasMediumAlert = true;

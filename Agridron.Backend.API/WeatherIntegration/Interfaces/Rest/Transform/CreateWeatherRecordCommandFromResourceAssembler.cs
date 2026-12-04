@@ -7,7 +7,7 @@ namespace Agridron.Backend.API.WeatherIntegration.Interfaces.Rest.Transform;
 ///     Builds <see cref="CreateWeatherRecordCommand" /> from a request resource.
 /// </summary>
 /// <remarks>
-///     The nullable values are already checked by the <c>[Required]</c> annotations of the
+///     The nullable values are already checked by the [Required] annotations of the
 ///     resource, so they always have a value here.
 /// </remarks>
 public static class CreateWeatherRecordCommandFromResourceAssembler
