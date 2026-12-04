@@ -1,0 +1,729 @@
+﻿@startuml AgriDron Backend - Class Diagram
+
+title
+    AgriDron Solutions - Backend (ASP.NET Core 10)
+    Domain Class Diagram por Bounded Context
+end title
+
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+package "Shared Kernel" as Shared {
+    package "Domain.Model" as Shared_DomainModel {
+        abstract class "AggregateRoot<TId>" as Shared_AggregateRoot {
+            +ClearDomainEvents(): void
+        }
+        interface "IHasDomainEvents" as Shared_IHasDomainEvents {
+            +ClearDomainEvents(): void
+        }
+        abstract class "Entity<TId>" as Shared_Entity {
+            +Id: TId
+        }
+        interface "IAuditableEntity" as Shared_IAuditableEntity {
+        }
+        class "Error" as Shared_Error <<record>> {
+            +Code: string
+            +Message: string
+            +Type: ErrorType
+            +Details: string?
+            +{static} Validation(code: string, message: string, details: string?): Error
+            +{static} NotFound(code: string, message: string, details: string?): Error
+            +{static} Conflict(code: string, message: string, details: string?): Error
+            +{static} BusinessRule(code: string, message: string, details: string?): Error
+            +{static} Unexpected(code: string, message: string, details: string?): Error
+            +{static} Unauthorized(code: string, message: string, details: string?): Error
+            +{static} Forbidden(code: string, message: string, details: string?): Error
+        }
+        enum "ErrorType" as Shared_ErrorType {
+            Validation
+            NotFound
+            Conflict
+            BusinessRule
+            Unexpected
+            Unauthorized
+            Forbidden
+        }
+        class "DomainException" as Shared_DomainException {
+            +Error: Error
+        }
+        abstract class "ValueObject" as Shared_ValueObject <<value object>> {
+        }
+    }
+    package "Domain.Repositories" as Shared_DomainRepositories {
+        interface "IBaseRepository<TEntity>" as Shared_IBaseRepository {
+            +AddAsync(entity: TEntity, cancellationToken: CancellationToken): Task
+            +FindByIdAsync(id: long, cancellationToken: CancellationToken): Task<TEntity?>
+            +Update(entity: TEntity): void
+            +Remove(entity: TEntity): void
+            +ListAsync(cancellationToken: CancellationToken): Task<IEnumerable<TEntity>>
+        }
+        interface "IUnitOfWork" as Shared_IUnitOfWork {
+            +CompleteAsync(cancellationToken: CancellationToken): Task
+        }
+    }
+}
+
+package "Identity & Access Management (IAM)" as IAM {
+    package "Domain.Model" as IAM_DomainModel {
+        class "User" as IAM_User <<aggregate>> {
+            +FullName: string
+            +Email: EmailAddress
+            +PasswordHash: string
+            +PhoneNumber: string?
+            +Role: UserRole
+            +Status: UserStatus
+            +EmailVerified: bool
+            +EmailVerificationToken: string?
+            +CreatedAt: DateTimeOffset?
+            +UpdatedAt: DateTimeOffset?
+            +{static} Register(fullName: string, email: EmailAddress, passwordHash: string, role: UserRole, phoneNumber: string?): User
+            +UpdateProfile(fullName: string, phoneNumber: string?): void
+            +ChangePasswordHash(passwordHash: string): void
+            +VerifyEmail(): void
+            +Activate(): void
+            +Deactivate(): void
+            +MarkAsRegistered(): void
+            +RecordSignIn(): void
+            +RecordSignOut(): void
+        }
+        class "EmailAddress" as IAM_EmailAddress <<value object>> {
+            +Value: string
+            +{static} Create(value: string): EmailAddress
+        }
+        class "UserId" as IAM_UserId <<value object>> {
+            +Value: long
+            +{static} From(value: long): UserId
+        }
+        enum "UserRole" as IAM_UserRole {
+            Farmer
+            Operator
+            Admin
+        }
+        enum "UserStatus" as IAM_UserStatus {
+            Active
+            Inactive
+        }
+    }
+    package "Domain.Repositories" as IAM_DomainRepositories {
+        interface "IUserRepository" as IAM_IUserRepository {
+            +FindByEmailAsync(email: string, cancellationToken: CancellationToken): Task<User?>
+            +ExistsByEmailAsync(email: string, cancellationToken: CancellationToken): Task<bool>
+            +FindByVerificationTokenAsync(token: string, cancellationToken: CancellationToken): Task<User?>
+        }
+    }
+}
+
+package "Field Management" as FieldManagement {
+    package "Domain.Model" as FieldManagement_DomainModel {
+        class "Crop" as FieldManagement_Crop <<aggregate>> {
+            +Name: string
+            +Variety: string
+            +UpdateDetails(name: string, variety: string): void
+            +MarkAsCreated(): void
+        }
+        class "Farm" as FieldManagement_Farm <<aggregate>> {
+            +Name: string
+            +Location: string
+            +OwnerId: long
+            +ImageUrl: string?
+            +Rename(name: string): void
+            +Relocate(location: string): void
+            +ChangeOwner(ownerId: long): void
+            +ChangeImage(imageUrl: string?): void
+            +MarkAsCreated(): void
+        }
+        class "FumigationArea" as FieldManagement_FumigationArea <<aggregate>> {
+            +ParcelId: ParcelId
+            +Geometry: GeoJsonPolygon
+            +AreaHectares: decimal
+            +MoveToParcel(parcelId: ParcelId): void
+            +RedefineGeometry(geometry: GeoJsonPolygon): void
+            +EnsureFitsWithin(parcelAreaHectares: decimal): void
+            +MarkAsCreated(): void
+        }
+        class "Parcel" as FieldManagement_Parcel <<aggregate>> {
+            +FarmId: FarmId
+            +CropId: CropId
+            +Name: string
+            +Geometry: GeoJsonPolygon
+            +AreaHectares: decimal
+            +PhenologicalStage: string?
+            +IsActive: bool
+            +ImageUrl: string?
+            +ObstacleNotes: string?
+            +MoveToFarm(farmId: FarmId): void
+            +AssignCrop(cropId: CropId): void
+            +Rename(name: string): void
+            +UpdatePhenologicalStage(stage: string?): void
+            +UpdateObstacleNotes(notes: string?): void
+            +Deactivate(): void
+            +Activate(): void
+            +RedefineGeometry(geometry: GeoJsonPolygon): void
+            +ChangeImage(imageUrl: string?): void
+            +MarkAsCreated(): void
+        }
+        class "CropId" as FieldManagement_CropId <<value object>> {
+            +Value: long
+            +{static} From(value: long): CropId
+        }
+        class "FarmId" as FieldManagement_FarmId <<value object>> {
+            +Value: long
+            +{static} From(value: long): FarmId
+        }
+        class "FumigationAreaId" as FieldManagement_FumigationAreaId <<value object>> {
+            +Value: long
+            +{static} From(value: long): FumigationAreaId
+        }
+        class "GeoJsonPolygon" as FieldManagement_GeoJsonPolygon <<value object>> {
+            +GeoJson: string
+            +Rings: IReadOnlyList<IReadOnlyList<GeoPoint>>
+            +{static} FromGeoJson(geoJson: string?): GeoJsonPolygon
+        }
+        class "GeoPoint" as FieldManagement_GeoPoint <<value object>> {
+            +Longitude: double
+            +Latitude: double
+        }
+        class "ParcelId" as FieldManagement_ParcelId <<value object>> {
+            +Value: long
+            +{static} From(value: long): ParcelId
+        }
+    }
+    package "Domain.Services" as FieldManagement_DomainServices {
+        class "GeodesicAreaCalculator" as FieldManagement_GeodesicAreaCalculator <<service>> {
+            +{static} CalculateSquareMeters(polygon: GeoJsonPolygon): double
+            +{static} CalculateHectares(polygon: GeoJsonPolygon): decimal
+        }
+    }
+    package "Domain.Repositories" as FieldManagement_DomainRepositories {
+        interface "ICropRepository" as FieldManagement_ICropRepository {
+            +ExistsWithNameAndVarietyAsync(name: string, variety: string, excludedId: long?, cancellationToken: CancellationToken): Task<bool>
+        }
+        interface "IFarmRepository" as FieldManagement_IFarmRepository {
+            +ListByOwnerIdAsync(ownerId: long, cancellationToken: CancellationToken): Task<IReadOnlyList<Farm>>
+            +ExistsWithNameAsync(name: string, excludedId: long?, cancellationToken: CancellationToken): Task<bool>
+        }
+        interface "IFumigationAreaRepository" as FieldManagement_IFumigationAreaRepository {
+            +ListByParcelIdAsync(parcelId: ParcelId, cancellationToken: CancellationToken): Task<IReadOnlyList<FumigationArea>>
+            +CountByParcelIdAsync(parcelId: ParcelId, cancellationToken: CancellationToken): Task<int>
+        }
+        interface "IParcelRepository" as FieldManagement_IParcelRepository {
+            +ListByFarmIdAsync(farmId: FarmId, onlyActive: bool, cancellationToken: CancellationToken): Task<IReadOnlyList<Parcel>>
+            +CountByFarmIdAsync(farmId: FarmId, onlyActive: bool, cancellationToken: CancellationToken): Task<int>
+            +CountByCropIdAsync(cropId: CropId, onlyActive: bool, cancellationToken: CancellationToken): Task<int>
+        }
+    }
+}
+
+package "Flight Operations" as FlightOperations {
+    package "Domain.Model" as FlightOperations_DomainModel {
+        class "Drone" as FlightOperations_Drone <<aggregate>> {
+            +SerialNumber: string
+            +Model: string
+            +CapacityLiters: decimal
+            +Status: DroneStatus
+            +BatteryLevel: decimal
+            +FlightHours: decimal
+            +NozzleId: long?
+            +LastMaintenanceDate: DateTimeOffset?
+            +NextMaintenanceDate: DateTimeOffset?
+            +ImageUrl: string?
+            +IsActive: bool
+            +CreatedAt: DateTimeOffset?
+            +UpdatedAt: DateTimeOffset?
+            +SetSerialNumber(serialNumber: string): void
+            +SetModel(model: string): void
+            +SetCapacity(capacityLiters: decimal): void
+            +ChangeImage(imageUrl: string?): void
+            +UpdateDetails(model: string, capacityLiters: decimal, nozzleId: long?, imageUrl: string?, lastMaintenanceDate: DateTimeOffset?, nextMaintenanceDate: DateTimeOffset?): void
+            +AssignToMission(): void
+            +MarkInFlight(): void
+            +MarkPaused(): void
+            +ReleaseFromMission(addedFlightHours: decimal): void
+            +SendToMaintenance(): void
+            +ReportFailure(): void
+            +CompleteMaintenance(maintenanceDate: DateTimeOffset?, nextDate: DateTimeOffset?): void
+            +UpdateBatteryLevel(batteryLevel: decimal): void
+            +Deactivate(): void
+            +Activate(): void
+            +MarkAsCreated(): void
+        }
+        class "Incident" as FlightOperations_Incident <<aggregate>> {
+            +Type: string
+            +Description: string
+            +OccurredAt: DateTimeOffset
+            +MissionId: MissionId?
+            +DroneId: DroneId?
+            +Severity: IncidentSeverity
+            +CreatedAt: DateTimeOffset?
+            +UpdatedAt: DateTimeOffset?
+            +SetType(type: string): void
+            +SetDescription(description: string): void
+            +Update(type: string, description: string, severity: IncidentSeverity, occurredAt: DateTimeOffset): void
+            +MarkAsCreated(): void
+        }
+        class "MaintenanceRecord" as FlightOperations_MaintenanceRecord <<aggregate>> {
+            +CreatedAt: DateTimeOffset?
+            +UpdatedAt: DateTimeOffset?
+            +DroneId: DroneId
+            +PerformedAt: DateTimeOffset
+            +Type: MaintenanceType
+            +Technician: string
+            +Description: string?
+        }
+        class "Mission" as FlightOperations_Mission <<aggregate>> {
+            +Code: string
+            +FarmId: long?
+            +ParcelId: long?
+            +DroneId: DroneId?
+            +ChemicalId: long?
+            +OperatorId: long?
+            +FarmArea: string
+            +CropType: string
+            +OperatorName: string?
+            +TreatmentType: string?
+            +ProductName: string?
+            +ProductDose: decimal?
+            +Notes: string?
+            +Status: MissionStatus
+            +ScheduledAt: DateTimeOffset
+            +PlannedAreaHectares: decimal
+            +TreatedAreaHectares: decimal
+            +Progress: int
+            +FlightParameters: FlightParameters?
+            +LastPausePoint: GeoCoordinate?
+            +StartedAt: DateTimeOffset?
+            +CompletedAt: DateTimeOffset?
+            +IsActive: bool
+            +CreatedAt: DateTimeOffset?
+            +UpdatedAt: DateTimeOffset?
+            +Deactivate(): void
+            +SetCode(code: string): void
+            +SetFarmArea(farmArea: string): void
+            +SetCropType(cropType: string): void
+            +SetPlannedArea(plannedArea: decimal): void
+            +UpdateProgress(progress: int): void
+            +UpdateGeneralDetails(farmId: long?, parcelId: long?, farmArea: string, cropType: string, scheduledAt: DateTimeOffset, plannedAreaHectares: decimal, treatmentType: string?, productName: string?, productDose: decimal?, notes: string?, operatorName: string?): void
+            +AssignResources(droneId: DroneId, treatmentType: string?, productName: string?, productDose: decimal?, chemicalId: long?): void
+            +AssignOperator(operatorName: string, operatorId: long?): void
+            +ConfigureFlightParameters(parameters: FlightParameters): void
+            +Approve(): void
+            +Start(startedAt: DateTimeOffset): void
+            +Pause(pausePoint: GeoCoordinate?): void
+            +Resume(): void
+            +Complete(completedAt: DateTimeOffset, treatedAreaHectares: decimal?, closingNotes: string?): void
+            +Cancel(reason: string?): void
+            +Reschedule(newScheduledAt: DateTimeOffset): void
+            +MarkAsCreated(): void
+        }
+        class "OperationStatus" as FlightOperations_OperationStatus <<aggregate>> {
+            +MissionId: MissionId?
+            +DroneId: DroneId?
+            +Location: GeoCoordinate
+            +AltitudeMeters: decimal?
+            +SpeedMetersPerSecond: decimal?
+            +BatteryLevel: decimal?
+            +TankVolumeLiters: decimal?
+            +Status: string
+            +Timestamp: DateTimeOffset
+            +CreatedAt: DateTimeOffset?
+            +UpdatedAt: DateTimeOffset?
+            +SetStatus(status: string): void
+            +UpdateLocation(location: GeoCoordinate, status: string): void
+            +MarkAsCreated(): void
+        }
+        class "DroneId" as FlightOperations_DroneId <<value object>> {
+            +Value: long
+            +{static} From(value: long): DroneId
+        }
+        enum "DroneStatus" as FlightOperations_DroneStatus {
+            Available
+            Assigned
+            InFlight
+            Paused
+            Maintenance
+            OutOfService
+        }
+        class "FlightParameters" as FlightOperations_FlightParameters <<value object>> {
+            +AltitudeMeters: decimal
+            +SpeedMetersPerSecond: decimal
+            +SprayRateLitersPerHectare: decimal
+            +OverlapPercentage: decimal
+            +{static} Create(altitudeMeters: decimal, speedMetersPerSecond: decimal, sprayRateLitersPerHectare: decimal, overlapPercentage: decimal): FlightParameters
+        }
+        class "GeoCoordinate" as FlightOperations_GeoCoordinate <<value object>> {
+            +Latitude: decimal
+            +Longitude: decimal
+            +{static} Create(latitude: decimal, longitude: decimal): GeoCoordinate
+        }
+        class "IncidentId" as FlightOperations_IncidentId <<value object>> {
+            +Value: long
+            +{static} From(value: long): IncidentId
+        }
+        enum "IncidentSeverity" as FlightOperations_IncidentSeverity {
+            Low
+            Medium
+            High
+            Critical
+        }
+        class "IncidentTypes" as FlightOperations_IncidentTypes <<value object>> {
+        }
+        class "MaintenanceRecordId" as FlightOperations_MaintenanceRecordId <<value object>> {
+            +Value: long
+            +{static} From(value: long): MaintenanceRecordId
+        }
+        enum "MaintenanceType" as FlightOperations_MaintenanceType {
+            Preventive
+            Corrective
+        }
+        class "MissionId" as FlightOperations_MissionId <<value object>> {
+            +Value: long
+            +{static} From(value: long): MissionId
+        }
+        enum "MissionStatus" as FlightOperations_MissionStatus {
+            Planned
+            Authorized
+            InProgress
+            Paused
+            Completed
+            Cancelled
+        }
+        class "OperationStatusId" as FlightOperations_OperationStatusId <<value object>> {
+            +Value: long
+            +{static} From(value: long): OperationStatusId
+        }
+    }
+    package "Domain.Repositories" as FlightOperations_DomainRepositories {
+        interface "IDroneRepository" as FlightOperations_IDroneRepository {
+            +FindBySerialNumberAsync(serialNumber: string, cancellationToken: CancellationToken): Task<Drone?>
+            +ExistsWithSerialNumberAsync(serialNumber: string, excludedId: DroneId?, cancellationToken: CancellationToken): Task<bool>
+            +ListFilteredAsync(status: DroneStatus?, minCapacity: decimal?, maxCapacity: decimal?, onlyActive: bool, cancellationToken: CancellationToken): Task<IReadOnlyList<Drone>>
+        }
+        interface "IIncidentRepository" as FlightOperations_IIncidentRepository {
+            +ListFilteredAsync(missionId: MissionId?, droneId: DroneId?, type: string?, severity: IncidentSeverity?, cancellationToken: CancellationToken): Task<IReadOnlyList<Incident>>
+        }
+        interface "IMaintenanceRecordRepository" as FlightOperations_IMaintenanceRecordRepository {
+            +ListByDroneIdAsync(droneId: DroneId, cancellationToken: CancellationToken): Task<IReadOnlyList<MaintenanceRecord>>
+        }
+        interface "IMissionRepository" as FlightOperations_IMissionRepository {
+            +FindByCodeAsync(code: string, cancellationToken: CancellationToken): Task<Mission?>
+            +ExistsWithCodeAsync(code: string, excludedId: MissionId?, cancellationToken: CancellationToken): Task<bool>
+            +ListFilteredAsync(farmId: long?, parcelId: long?, droneId: DroneId?, status: MissionStatus?, from: DateTimeOffset?, to: DateTimeOffset?, cancellationToken: CancellationToken): Task<IReadOnlyList<Mission>>
+        }
+        interface "IOperationStatusRepository" as FlightOperations_IOperationStatusRepository {
+            +ListFilteredAsync(missionId: MissionId?, droneId: DroneId?, cancellationToken: CancellationToken): Task<IReadOnlyList<OperationStatus>>
+            +GetLatestByMissionIdAsync(missionId: MissionId, cancellationToken: CancellationToken): Task<OperationStatus?>
+        }
+    }
+}
+
+package "Inventory & Resource Management" as InventoryAndResourceManagement {
+    package "Domain.Model" as InventoryAndResourceManagement_DomainModel {
+        class "Chemical" as InventoryAndResourceManagement_Chemical <<aggregate>> {
+            +Name: string
+            +Type: ChemicalType
+            +StockLiters: decimal
+            +MinimumStockLiters: decimal
+            +ExpirationDate: DateOnly
+            +IsActive: bool
+            +CreatedAt: DateTimeOffset?
+            +UpdatedAt: DateTimeOffset?
+            +UpdateDetails(name: string, type: ChemicalType, stockLiters: decimal, minimumStockLiters: decimal, expirationDate: DateOnly): void
+            +Restock(liters: decimal): void
+            +IsLowStock(): bool
+            +Activate(): void
+            +Deactivate(): void
+            +SetName(name: string): void
+        }
+        class "Nozzle" as InventoryAndResourceManagement_Nozzle <<aggregate>> {
+            +Type: NozzleType
+            +DiameterMm: decimal
+            +StockUnits: int
+            +Status: NozzleStatus
+            +IsActive: bool
+            +CreatedAt: DateTimeOffset?
+            +UpdatedAt: DateTimeOffset?
+            +UpdateDetails(type: NozzleType, diameterMm: decimal, stockUnits: int, status: NozzleStatus): void
+            +ToggleStatus(): void
+            +IsWorn(): bool
+            +Deactivate(): void
+            +Activate(): void
+            +ChangeStatus(newStatus: NozzleStatus): void
+        }
+        class "ChemicalId" as InventoryAndResourceManagement_ChemicalId <<value object>> {
+            +Value: long
+            +{static} From(value: long): ChemicalId
+        }
+        enum "ChemicalType" as InventoryAndResourceManagement_ChemicalType {
+            Herbicide
+            Insecticide
+            Fungicide
+            Fertilizer
+        }
+        class "NozzleId" as InventoryAndResourceManagement_NozzleId <<value object>> {
+            +Value: long
+            +{static} From(value: long): NozzleId
+        }
+        enum "NozzleStatus" as InventoryAndResourceManagement_NozzleStatus {
+            Good
+            Worn
+        }
+        enum "NozzleType" as InventoryAndResourceManagement_NozzleType {
+            FlatFan
+            HollowCone
+        }
+    }
+    package "Domain.Repositories" as InventoryAndResourceManagement_DomainRepositories {
+        interface "IChemicalRepository" as InventoryAndResourceManagement_IChemicalRepository {
+            +ListActiveAsync(type: ChemicalType?, cancellationToken: CancellationToken): Task<IReadOnlyList<Chemical>>
+        }
+        interface "INozzleRepository" as InventoryAndResourceManagement_INozzleRepository {
+            +ListActiveAsync(status: NozzleStatus?, cancellationToken: CancellationToken): Task<IReadOnlyList<Nozzle>>
+        }
+    }
+}
+
+package "Weather Integration" as WeatherIntegration {
+    package "Domain.Model" as WeatherIntegration_DomainModel {
+        class "WeatherRecord" as WeatherIntegration_WeatherRecord <<aggregate>> {
+            +MissionId: long
+            +MissionCode: string
+            +ParcelId: long
+            +ParcelName: string
+            +Latitude: double
+            +Longitude: double
+            +Temperature: double
+            +Humidity: int
+            +WindSpeed: double
+            +Precipitation: double
+            +PrecipitationProbability: int
+            +ObservedAt: DateTimeOffset
+            +RecordedAt: DateTimeOffset
+            +AlertLevel: AlertLevel
+            +Alerts: IReadOnlyList<WeatherAlert>
+        }
+        enum "AlertLevel" as WeatherIntegration_AlertLevel {
+            Favorable
+            Medium
+            High
+        }
+        enum "AlertSeverity" as WeatherIntegration_AlertSeverity {
+            Low
+            Medium
+            High
+        }
+        class "WeatherAlert" as WeatherIntegration_WeatherAlert <<value object>> {
+            +Severity: AlertSeverity
+            +MessageKey: string
+        }
+        class "WeatherRecordId" as WeatherIntegration_WeatherRecordId <<value object>> {
+            +Value: long
+        }
+    }
+    package "Domain.Services" as WeatherIntegration_DomainServices {
+        class "SprayingWeatherPolicy" as WeatherIntegration_SprayingWeatherPolicy <<service>> {
+            +{static} EvaluateAlerts(temperature: double, humidity: int, windSpeed: double, precipitation: double, precipitationProbability: int): IReadOnlyList<WeatherAlert>
+            +{static} DetermineLevel(alerts: IReadOnlyList<WeatherAlert>): AlertLevel
+        }
+    }
+    package "Domain.Repositories" as WeatherIntegration_DomainRepositories {
+        interface "IWeatherRecordRepository" as WeatherIntegration_IWeatherRecordRepository {
+            +ExistsByMissionIdAsync(missionId: long, cancellationToken: CancellationToken): Task<bool>
+            +CountAsync(from: DateTimeOffset?, to: DateTimeOffset?, alertLevel: AlertLevel?, cancellationToken: CancellationToken): Task<int>
+            +ListAsync(from: DateTimeOffset?, to: DateTimeOffset?, alertLevel: AlertLevel?, skip: int, take: int?, cancellationToken: CancellationToken): Task<IReadOnlyList<WeatherRecord>>
+        }
+    }
+}
+
+package "Analytics & Reporting" as AnalyticsReporting {
+    package "Domain.Model" as AnalyticsReporting_DomainModel {
+        class "OperationalMetrics" as AnalyticsReporting_OperationalMetrics <<read model>> {
+            +TotalMissions: int
+            +PlannedMissions: int
+            +InProgressMissions: int
+            +CompletedMissions: int
+            +CancelledMissions: int
+            +TreatedHectares: decimal
+            +TotalFlightHours: decimal
+            +SupplyUsage: IReadOnlyList<SupplyUsage>
+        }
+        class "PerformanceIndicators" as AnalyticsReporting_PerformanceIndicators <<read model>> {
+            +TreatedHectares: decimal
+            +TotalFlightHours: decimal
+            +WaterSavedLiters: decimal
+            +WaterSavingsPercent: decimal
+            +ChemicalSavedLiters: decimal
+            +ChemicalSavingsPercent: decimal
+            +CostSavedUsd: decimal
+            +AverageTimePerHectareMin: decimal
+            +CompletedMissionsCount: int
+        }
+        class "MissionReport" as AnalyticsReporting_MissionReport <<read model>> {
+            +MissionId: long
+            +Code: string
+            +FarmId: long?
+            +ParcelId: long?
+            +ChemicalId: long?
+            +FarmName: string
+            +ParcelName: string
+            +Crop: string
+            +Date: DateTimeOffset
+            +Status: ReportStatus
+            +MissionStatus: string
+            +AreaHectares: decimal
+            +OperatorName: string?
+            +TreatmentType: string?
+            +Product: string?
+            +DoseLitersPerHectare: decimal?
+            +AppliedVolumeLiters: decimal
+            +Progress: int
+            +Observations: string?
+            +StartedAt: DateTimeOffset?
+            +CompletedAt: DateTimeOffset?
+            +FlightHours: decimal
+        }
+        class "ChemicalStock" as AnalyticsReporting_ChemicalStock <<read model>> {
+            +ChemicalId: long
+            +Name: string
+            +Type: string
+            +StockLiters: decimal
+            +MinimumStockLiters: decimal
+            +ExpirationDate: DateOnly
+        }
+        class "SupplyUsage" as AnalyticsReporting_SupplyUsage <<read model>> {
+            +ChemicalId: long
+            +Name: string
+            +Type: string
+            +AppliedLiters: decimal
+            +StockLiters: decimal
+            +MinimumStockLiters: decimal
+            +ExpirationDate: DateOnly
+            +IsLowStock: bool
+        }
+        enum "ReportStatus" as AnalyticsReporting_ReportStatus {
+            Planned
+            InProgress
+            Completed
+            Cancelled
+        }
+        class "SavingsBaseline" as AnalyticsReporting_SavingsBaseline <<value object>> {
+        }
+    }
+    package "Domain.Services" as AnalyticsReporting_DomainServices {
+        class "OperationalMetricsCalculator" as AnalyticsReporting_OperationalMetricsCalculator <<service>> {
+            +{static} Calculate(reports: IReadOnlyList<MissionReport>, supplyUsage: IReadOnlyList<SupplyUsage>): OperationalMetrics
+        }
+        class "PerformanceIndicatorsCalculator" as AnalyticsReporting_PerformanceIndicatorsCalculator <<service>> {
+            +{static} Calculate(reports: IReadOnlyList<MissionReport>): PerformanceIndicators
+        }
+        class "SupplyUsageCalculator" as AnalyticsReporting_SupplyUsageCalculator <<service>> {
+            +{static} Calculate(reports: IReadOnlyList<MissionReport>, chemicals: IReadOnlyList<ChemicalStock>): IReadOnlyList<SupplyUsage>
+        }
+    }
+    package "Application.OutboundServices.ACL" as AnalyticsReporting_ACL {
+        interface "IExternalFlightService" as AnalyticsReporting_IExternalFlightService {
+            +FetchMissionsAsync(filter: MissionSnapshotFilter, cancellationToken: CancellationToken): Task<IReadOnlyList<MissionSnapshotDto>>
+            +FetchMissionByIdAsync(missionId: long, cancellationToken: CancellationToken): Task<MissionSnapshotDto?>
+        }
+        interface "IExternalInventoryService" as AnalyticsReporting_IExternalInventoryService {
+            +FetchActiveChemicalsAsync(cancellationToken: CancellationToken): Task<IReadOnlyList<ChemicalSnapshotDto>>
+        }
+        interface "IExternalFieldService" as AnalyticsReporting_IExternalFieldService {
+            +FetchParcelSnapshotAsync(parcelId: long, cancellationToken: CancellationToken): Task<ParcelSnapshotDto?>
+        }
+    }
+}
+
+AnalyticsReporting_MissionReport --> AnalyticsReporting_ReportStatus
+AnalyticsReporting_OperationalMetrics --> AnalyticsReporting_SupplyUsage
+FieldManagement_FumigationArea --> FieldManagement_GeoJsonPolygon
+FieldManagement_FumigationArea --> FieldManagement_ParcelId
+FieldManagement_ICropRepository ..> FieldManagement_Crop : manages
+FieldManagement_IFarmRepository ..> FieldManagement_Farm : manages
+FieldManagement_IFumigationAreaRepository ..> FieldManagement_FumigationArea : manages
+FieldManagement_IParcelRepository ..> FieldManagement_Parcel : manages
+FieldManagement_Parcel --> FieldManagement_CropId
+FieldManagement_Parcel --> FieldManagement_FarmId
+FieldManagement_Parcel --> FieldManagement_GeoJsonPolygon
+FlightOperations_Drone --> FlightOperations_DroneStatus
+FlightOperations_IDroneRepository ..> FlightOperations_Drone : manages
+FlightOperations_IIncidentRepository ..> FlightOperations_Incident : manages
+FlightOperations_IMaintenanceRecordRepository ..> FlightOperations_MaintenanceRecord : manages
+FlightOperations_IMissionRepository ..> FlightOperations_Mission : manages
+FlightOperations_IOperationStatusRepository ..> FlightOperations_OperationStatus : manages
+FlightOperations_Incident --> FlightOperations_DroneId
+FlightOperations_Incident --> FlightOperations_IncidentSeverity
+FlightOperations_Incident --> FlightOperations_MissionId
+FlightOperations_MaintenanceRecord --> FlightOperations_DroneId
+FlightOperations_MaintenanceRecord --> FlightOperations_MaintenanceType
+FlightOperations_Mission --> FlightOperations_DroneId
+FlightOperations_Mission --> FlightOperations_FlightParameters
+FlightOperations_Mission --> FlightOperations_GeoCoordinate
+FlightOperations_Mission --> FlightOperations_MissionStatus
+FlightOperations_OperationStatus --> FlightOperations_DroneId
+FlightOperations_OperationStatus --> FlightOperations_GeoCoordinate
+FlightOperations_OperationStatus --> FlightOperations_MissionId
+IAM_IUserRepository ..> IAM_User : manages
+IAM_User --> IAM_EmailAddress
+IAM_User --> IAM_UserRole
+IAM_User --> IAM_UserStatus
+InventoryAndResourceManagement_Chemical --> InventoryAndResourceManagement_ChemicalType
+InventoryAndResourceManagement_IChemicalRepository ..> InventoryAndResourceManagement_Chemical : manages
+InventoryAndResourceManagement_INozzleRepository ..> InventoryAndResourceManagement_Nozzle : manages
+InventoryAndResourceManagement_Nozzle --> InventoryAndResourceManagement_NozzleStatus
+InventoryAndResourceManagement_Nozzle --> InventoryAndResourceManagement_NozzleType
+Shared_AggregateRoot <|-- FieldManagement_Crop
+Shared_AggregateRoot <|-- FieldManagement_Farm
+Shared_AggregateRoot <|-- FieldManagement_FumigationArea
+Shared_AggregateRoot <|-- FieldManagement_Parcel
+Shared_AggregateRoot <|-- FlightOperations_Drone
+Shared_AggregateRoot <|-- FlightOperations_Incident
+Shared_AggregateRoot <|-- FlightOperations_MaintenanceRecord
+Shared_AggregateRoot <|-- FlightOperations_Mission
+Shared_AggregateRoot <|-- FlightOperations_OperationStatus
+Shared_AggregateRoot <|-- IAM_User
+Shared_AggregateRoot <|-- InventoryAndResourceManagement_Chemical
+Shared_AggregateRoot <|-- InventoryAndResourceManagement_Nozzle
+Shared_AggregateRoot <|-- WeatherIntegration_WeatherRecord
+Shared_Entity <|-- Shared_AggregateRoot
+Shared_IAuditableEntity <|.. FlightOperations_Drone
+Shared_IAuditableEntity <|.. FlightOperations_Incident
+Shared_IAuditableEntity <|.. FlightOperations_MaintenanceRecord
+Shared_IAuditableEntity <|.. FlightOperations_Mission
+Shared_IAuditableEntity <|.. FlightOperations_OperationStatus
+Shared_IAuditableEntity <|.. IAM_User
+Shared_IAuditableEntity <|.. InventoryAndResourceManagement_Chemical
+Shared_IAuditableEntity <|.. InventoryAndResourceManagement_Nozzle
+Shared_IBaseRepository <|.. FieldManagement_ICropRepository
+Shared_IBaseRepository <|.. FieldManagement_IFarmRepository
+Shared_IBaseRepository <|.. FieldManagement_IFumigationAreaRepository
+Shared_IBaseRepository <|.. FieldManagement_IParcelRepository
+Shared_IBaseRepository <|.. FlightOperations_IDroneRepository
+Shared_IBaseRepository <|.. FlightOperations_IIncidentRepository
+Shared_IBaseRepository <|.. FlightOperations_IMaintenanceRecordRepository
+Shared_IBaseRepository <|.. FlightOperations_IMissionRepository
+Shared_IBaseRepository <|.. FlightOperations_IOperationStatusRepository
+Shared_IBaseRepository <|.. IAM_IUserRepository
+Shared_IBaseRepository <|.. InventoryAndResourceManagement_IChemicalRepository
+Shared_IBaseRepository <|.. InventoryAndResourceManagement_INozzleRepository
+Shared_IBaseRepository <|.. WeatherIntegration_IWeatherRecordRepository
+Shared_IHasDomainEvents <|.. Shared_AggregateRoot
+Shared_ValueObject <|-- FieldManagement_GeoJsonPolygon
+Shared_ValueObject <|-- FlightOperations_FlightParameters
+Shared_ValueObject <|-- FlightOperations_GeoCoordinate
+Shared_ValueObject <|-- IAM_EmailAddress
+WeatherIntegration_IWeatherRecordRepository ..> WeatherIntegration_WeatherRecord : manages
+WeatherIntegration_WeatherRecord --> WeatherIntegration_AlertLevel
+WeatherIntegration_WeatherRecord --> WeatherIntegration_WeatherAlert
+AnalyticsReporting_IExternalFlightService ..> FlightOperations_Mission : ACL\n(FlightOperationsContextFacade)
+AnalyticsReporting_IExternalInventoryService ..> InventoryAndResourceManagement_Chemical : ACL\n(InventoryContextFacade)
+AnalyticsReporting_IExternalFieldService ..> FieldManagement_Parcel : ACL\n(FieldManagementContextFacade)
+AnalyticsReporting_OperationalMetricsCalculator ..> AnalyticsReporting_MissionReport : uses
+AnalyticsReporting_OperationalMetricsCalculator ..> AnalyticsReporting_OperationalMetrics : creates
+AnalyticsReporting_PerformanceIndicatorsCalculator ..> AnalyticsReporting_MissionReport : uses
+AnalyticsReporting_PerformanceIndicatorsCalculator ..> AnalyticsReporting_PerformanceIndicators : creates
+AnalyticsReporting_SupplyUsageCalculator ..> AnalyticsReporting_ChemicalStock : uses
+AnalyticsReporting_SupplyUsageCalculator ..> AnalyticsReporting_SupplyUsage : creates
+
+@enduml
